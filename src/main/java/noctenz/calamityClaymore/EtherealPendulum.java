@@ -2,6 +2,7 @@ package noctenz.calamityClaymore;
 
 import org.bukkit.*;
 import org.bukkit.boss.*;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.Action;
@@ -20,13 +21,6 @@ import java.util.*;
 
 public class EtherealPendulum implements Listener {
 
-    private static final String NAME = "Ethereal Pendulum";
-    private static final int MODEL_DATA = 29001;
-
-    private static final long HOVER_CD  = 8000;
-    private static final long SLAM_CD   = 12000;
-    private static final long QUAKE_CD  = 15000;
-
     private final JavaPlugin plugin;
 
     private final Map<UUID, Long> hoverCooldown = new HashMap<>();
@@ -38,13 +32,21 @@ public class EtherealPendulum implements Listener {
     private final Set<UUID> inQuakeJump = new HashSet<>();
     private final Set<UUID> ignoreFall  = new HashSet<>();
 
-    public EtherealPendulum(JavaPlugin plugin) {
-        this.plugin = plugin;
-    }
+    static String NAME;
+    private int MODEL_DATA;
+    private long HOVER_CD;
+    private long SLAM_CD;
+    private long QUAKE_CD;
 
-    // ─────────────────────────────────────────────
-    //  UTIL
-    // ─────────────────────────────────────────────
+    public EtherealPendulum(JavaPlugin plugin, FileConfiguration config) {
+        this.plugin = plugin;
+
+        NAME      = config != null ? config.getString("ethereal-pendulum.name", "Ethereal Pendulum")    : "Ethereal Pendulum";
+        MODEL_DATA = config != null ? config.getInt("ethereal-pendulum.model-data", 29001)              : 29001;
+        HOVER_CD  = config != null ? config.getLong("ethereal-pendulum.hover-cooldown", 8000)           : 8000;
+        SLAM_CD   = config != null ? config.getLong("ethereal-pendulum.slam-cooldown", 12000)           : 12000;
+        QUAKE_CD  = config != null ? config.getLong("ethereal-pendulum.quake-cooldown", 15000)          : 15000;
+    }
 
     private boolean isPendulum(ItemStack item) {
         if (item == null || item.getType() != Material.MACE) return false;

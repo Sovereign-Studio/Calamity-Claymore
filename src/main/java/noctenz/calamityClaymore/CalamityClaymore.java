@@ -3,6 +3,7 @@ package noctenz.calamityClaymore;
 import noctenz.aetherCore.utils.ActionBar;
 import org.bukkit.*;
 import org.bukkit.boss.*;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.Action;
@@ -20,13 +21,12 @@ import java.util.*;
 
 public class CalamityClaymore implements Listener {
 
-    private static final String NAME = "Calamity Claymore";
+    static String NAME;
 
-    private static final int MODEL_IGNIS = 28061;
-    private static final int MODEL_GLACIER = 28062;
-
-    private static final long SWITCH_CD = 5000;
-    private static final long STACK_RESET_TIME = 4000;
+    private int MODEL_IGNIS;
+    private int MODEL_GLACIER;
+    private long SWITCH_CD;
+    private long STACK_RESET_TIME;
 
     private final JavaPlugin plugin;
     private final ActionBar hud;
@@ -46,9 +46,16 @@ public class CalamityClaymore implements Listener {
         IGNIS, GLACIER
     }
 
-    public CalamityClaymore(JavaPlugin plugin, ActionBar hud) {
+    public CalamityClaymore(JavaPlugin plugin, ActionBar hud, FileConfiguration config) {
         this.plugin = plugin;
         this.hud = hud;
+
+        NAME             = config != null ? config.getString("calamity-claymore.name", "Calamity Claymore") : "Calamity Claymore";
+        MODEL_IGNIS      = config != null ? config.getInt("calamity-claymore.model-ignis", 28061)           : 28061;
+        MODEL_GLACIER    = config != null ? config.getInt("calamity-claymore.model-glacier", 28062)         : 28062;
+        SWITCH_CD        = config != null ? config.getLong("calamity-claymore.switch-cooldown", 5000)       : 5000;
+        STACK_RESET_TIME = config != null ? config.getLong("calamity-claymore.stack-reset-time", 4000)      : 4000;
+
         startBossbarTask();
     }
 
